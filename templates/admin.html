@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>Admin Dashboard - Momo Magic Cafe</header>
+  <div class="container">
+    <div class="category-section">
+      <h2 class="category-title">Orders</h2>
+      <div id="orders-table">
+        <table>
+          <tr>
+            <th>Order ID</th>
+            <th>Table</th>
+            <th>Items</th>
+            <th>Total (₹)</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+          {% if orders %}
+            {% for order in orders %}
+              <tr id="order-{{ order['id'] }}">
+                <td>{{ order['id'] }}</td>
+                <td>{{ order['table_number'] }}</td>
+                <td>
+                  <ul>
+                    {% for item in order['items'] %}
+                      <li>{{ item.name }} - ₹{{ item.price }}</li>
+                    {% endfor %}
+                  </ul>
+                </td>
+                <td>{{ order['total'] }}</td>
+                <td>{{ order['status'] }}</td>
+                <td>
+                  <select onchange="updateOrderStatus({{ order['id'] }}, this.value)">
+                    <option value="pending" {% if order['status'] == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="preparing" {% if order['status'] == 'preparing' %}selected{% endif %}>Preparing</option>
+                    <option value="ready" {% if order['status'] == 'ready' %}selected{% endif %}>Ready</option>
+                    <option value="completed" {% if order['status'] == 'completed' %}selected{% endif %}>Completed</option>
+                  </select>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6">No orders found.</td>
+            </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Function to update order status
+    function updateOrderStatus(orderId, status) {
+      fetch('/update_order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderId, status: status })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          const row = document.getElementById(`order-${orderId}`);
+          const statusCell = row.querySelector('td:nth-child(5)');
+          statusCell.textContent = status;
+
+          // Remove the row if the status is 'completed'
+          if (status === 'completed') {
+            row.remove();
+          }
+        } else {
+          alert('Error updating order status: ' + data.error);
+        }
+      })
+      .catch(error => {
+        alert('Error updating order status: ' + error);
+      });
+    }
+
+    // Function to add a new order to the table
+    function addOrderToTable(order) {
+      const table = document.querySelector('#orders-table table');
+
+      // Check if the order is already in the table
+      if (document.getElementById(`order-${order.id}`)) {
+        return;
+      }
+
+      // Skip if the order is already completed
+      if (order.status === 'completed') {
+        return;
+      }
+
+      const newRow = document.createElement('tr');
+      newRow.id = `order-${order.id}`;
+
+      newRow.innerHTML = `
+        <td>${order.id}</td>
+        <td>${order.table_number}</td>
+        <td>
+          <ul>
+            ${order.items.map(item => `<li>${item.name} - ₹${item.price}</li>`).join('')}
+          </ul>
+        </td>
+        <td>${order.total}</td>
+        <td>${order.status}</td>
+        <td>
+          <select onchange="updateOrderStatus(${order.id}, this.value)">
+            <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="preparing" ${order.status === 'preparing' ? 'selected' : ''}>Preparing</option>
+            <option value="ready" ${order.status === 'ready' ? 'selected' : ''}>Ready</option>
+            <option value="completed" ${order.status === 'completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </td>
+      `;
+
+      // Remove "No orders found" row if it exists
+      const noOrdersRow = table.querySelector('tr td[colspan="6"]');
+      if (noOrdersRow) {
+        noOrdersRow.parentElement.remove();
+      }
+
+      table.appendChild(newRow);
+    }
+
+    // Listen for new orders using Server-Sent Events
+    const eventSource = new EventSource('/stream_new_orders');
+
+    eventSource.onmessage = function(event) {
+      const order = JSON.parse(event.data);
+      addOrderToTable(order);
+    };
+
+    eventSource.onerror = function(error) {
+      console.error("EventSource failed:", error);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Momo Magic Cafe Menu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <header>
+    <h1>Momo Magic Cafe</h1>
+  </header>
+
+  <div class="menu-container">
+    {% for category in categories %}
+      <div class="category-section">
+        <h2>{{ category }}</h2>
+        <div class="menu-grid">
+          {% set displayed_items = [] %}
+          {% for item in menu_items if item.category == category %}
+            {% if item.name not in displayed_items %}
+              {% set _ = displayed_items.append(item.name) %}
+              <div class="menu-item">
+                <img src="https://via.placeholder.com/300x200?text={{ item.name|replace(' ', '+') }}" alt="{{ item.name }}">
+                <h3>{{ item.name }}</h3>
+                {% if item.type %}
+                  <p class="item-type">{{ item.type }}</p>
+                {% endif %}
+                <p class="item-price">₹{{ item.price }}</p>
+                <button class="add-to-cart" onclick="addToCart('{{ item.name }}', {{ item.price }})">
+                  <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="cart-sidebar">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="close-cart" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <!-- Cart items will be added here dynamically -->
+    </div>
+    <div class="cart-total">
+      <p>Total:</p>
+      <p>₹<span id="cart-total">0.00</span></p>
+    </div>
+    <button class="checkout-btn" onclick="openPaymentModal()">Checkout</button>
+  </div>
+
+  <div class="cart-button" onclick="toggleCart()">
+    <i class="fas fa-shopping-cart"></i>
+    <span id="cart-count">0</span>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="payment-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+      <h2>Payment</h2>
+      <div class="payment-options">
+        <div class="payment-method" onclick="selectPaymentMethod('upi')">
+          <input type="radio" id="upi" name="payment-method" value="upi">
+          <label for="upi">
+            <i class="fas fa-mobile-alt"></i>
+            <span>UPI</span>
+          </label>
+        </div>
+        <div class="payment-method" onclick="selectPaymentMethod('cash')">
+          <input type="radio" id="cash" name="payment-method" value="cash">
+          <label for="cash">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>Cash on Delivery</span>
+          </label>
+        </div>
+      </div>
+      <div id="upi-details" class="payment-details">
+        <p>Scan the QR code to pay via UPI</p>
+        <img src="https://via.placeholder.com/200x200?text=UPI+QR+Code" alt="UPI QR Code">
+        <p>UPI ID: momomagic@upi</p>
+      </div>
+      <div id="cash-details" class="payment-details" style="display: none;">
+        <p>You will pay in cash when your order is delivered.</p>
+      </div>
+      <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Prices are GST exclusive | © Momo Magic Cafe</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Momo Magic Cafe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #fdf8f2;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #f7b500;
+      color: #222;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .container {
+      margin: 50px auto;
+      max-width: 600px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    a {
+      display: inline-block;
+      margin: 10px;
+      padding: 10px 20px;
+      background: #f7b500;
+      color: #222;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+    a:hover {
+      background: #e6a000;
+    }
+  </style>
+</head>
+<body>
+  <header>Welcome to Momo Magic Cafe</header>
+  <div class="container">
+    <h1>Order Online</h1>
+    <p>Scan the QR code at your table or click below to browse our menu.</p>
+    <a href="{{ url_for('menu', shop_id=1) }}">Browse Menu</a>
+    <a href="{{ url_for('admin') }}">Admin Dashboard</a>
+  </div>
+</body>
+</html>
